@@ -1,0 +1,50 @@
+[
+  {
+    "id": 1,
+    "name": "Keychron K3 Pro",
+    "category": "Keyboards",
+    "price": 94,
+    "oldPrice": 119,
+    "rating": 4.8,
+    "reviews": 184,
+    "shop": "TechHub",
+    "badge": "Best value",
+    "image": "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=900&q=85"
+  },
+  {
+    "id": 2,
+    "name": "Logitech G Pro X 2",
+    "category": "Mice",
+    "price": 149,
+    "oldPrice": 169,
+    "rating": 4.7,
+    "reviews": 96,
+    "shop": "GearStore",
+    "badge": "Lowest price",
+    "image": "https://images.unsplash.com/photo-1527814050087-3793815479db?auto=format&fit=crop&w=900&q=85"
+  },
+  {
+    "id": 3,
+    "name": "Moondrop Aria 2",
+    "category": "IEMs",
+    "price": 79,
+    "oldPrice": 89,
+    "rating": 4.9,
+    "reviews": 231,
+    "shop": "Audio Lab",
+    "badge": "Top rated",
+    "image": "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=900&q=85"
+  },
+  {
+    "id": 4,
+    "name": "NuPhy Air75 V2",
+    "category": "Keyboards",
+    "price": 124,
+    "oldPrice": 139,
+    "rating": 4.6,
+    "reviews": 72,
+    "shop": "KeyCorner",
+    "badge": "Hot",
+    "image": "https://images.unsplash.com/photo-1595225476474-87563907a212?auto=format&fit=crop&w=900&q=85"
+  }
+]
