@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420">
+  <rect width="600" height="420" rx="28" fill="#ECEFF4"/>
+  <circle cx="300" cy="188" r="92" fill="#FFFFFF" stroke="#202034" stroke-width="12"/>
+  <rect x="238" y="155" width="124" height="86" rx="38" fill="#DCEAFF" stroke="#202034" stroke-width="10"/>
+  <circle cx="276" cy="198" r="9" fill="#202034"/>
+  <circle cx="324" cy="198" r="9" fill="#202034"/>
+  <path d="M270 238c18 14 42 14 60 0" fill="none" stroke="#202034" stroke-width="8" stroke-linecap="round"/>
+  <rect x="280" y="248" width="40" height="20" rx="7" fill="#FFD84D" stroke="#202034" stroke-width="8"/>
+  <text x="300" y="348" text-anchor="middle" font-family="Arial, sans-serif" font-size="24" font-weight="700" fill="#202034">DAWWAR</text>
+</svg>
