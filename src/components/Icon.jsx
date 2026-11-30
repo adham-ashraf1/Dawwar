@@ -5,6 +5,7 @@ export default function Icon({ name, size = 20 }) {
     bag: <><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></>,
     user: <><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></>,
     arrow: <><path d="M5 12h14"/><path d="m14 7 5 5-5 5"/></>,
+    close: <path d="m18 6-12 12M6 6l12 12"/>,
     menu: <><path d="M4 7h16M4 12h16M4 17h16"/></>,
     chevron: <path d="m8 10 4 4 4-4"/>,
   }

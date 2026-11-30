@@ -1,15 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import products from '../data/products.json'
+import keyboards from '../data/keyboards.json'
+import mouseSpecifications from '../data/mouseSpecifications.json'
 import Header from './Header'
 import PageCurtain from './PageCurtain'
 import StoreTrustDirectory from './StoreTrustDirectory'
 import MousePricesPage from './MousePricesPage'
+import KeyboardPricesPage from './KeyboardPricesPage'
 import Marketplace from './Marketplace'
+import ProductDetailsDialog from './ProductDetailsDialog'
 import { navItems } from './navigation'
 
 export default function AppShell() {
   const [category, setCategory] = useState('All')
   const [query, setQuery] = useState('')
+  const [selectedProduct, setSelectedProduct] = useState(null)
   const [activeNav, setActiveNav] = useState(navItems[0])
   const [curtainStage, setCurtainStage] = useState('idle')
   const [sortAscending, setSortAscending] = useState(true)
@@ -18,6 +23,7 @@ export default function AppShell() {
 
   const mice = useMemo(() => products
     .filter((product) => product.category === 'Mice')
+    .map((product) => ({ ...product, mouseSpecs: mouseSpecifications[product.id] ?? {} }))
     .sort((first, second) => first.price - second.price), [])
 
   const stores = useMemo(() => Object.values(products.reduce((directory, product) => {
@@ -43,7 +49,7 @@ export default function AppShell() {
     if (resetHome) {
       setCategory('All')
       setQuery('')
-    } else if (page === 'Store Trust Directory' || page === 'Mouse Prices') {
+    } else if (page === 'Store Trust Directory' || page === 'Mouse Prices' || page === 'Keyboard Prices') {
       setQuery('')
     }
   }
@@ -86,10 +92,12 @@ export default function AppShell() {
         {activeNav === 'Store Trust Directory' ? (
           <StoreTrustDirectory stores={stores} products={products} query={query} onQueryChange={setQuery} />
         ) : activeNav === 'Mouse Prices' ? (
-          <MousePricesPage query={query} onQueryChange={setQuery} mice={mice} />
+          <MousePricesPage query={query} onQueryChange={setQuery} mice={mice} onProductSelect={setSelectedProduct} />
+        ) : activeNav === 'Keyboard Prices' ? (
+          <KeyboardPricesPage query={query} onQueryChange={setQuery} keyboards={keyboards} onProductSelect={setSelectedProduct} />
         ) : (
           <Marketplace
-            products={products}
+            liveListingCount={products.length + keyboards.length}
             stores={stores}
             mice={mice}
             query={query}
@@ -100,9 +108,11 @@ export default function AppShell() {
             onCategoryChange={setCategory}
             onSortToggle={() => setSortAscending((current) => !current)}
             onNavigate={navigateTo}
+            onProductSelect={setSelectedProduct}
           />
         )}
       </main>
+      <ProductDetailsDialog product={selectedProduct} onClose={() => setSelectedProduct(null)} />
       <PageCurtain stage={curtainStage} panels={curtainPanels} />
     </div>
   )
