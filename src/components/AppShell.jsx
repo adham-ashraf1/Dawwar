@@ -12,12 +12,10 @@ import ProductDetailsDialog from './ProductDetailsDialog'
 import { navItems } from './navigation'
 
 export default function AppShell() {
-  const [category, setCategory] = useState('All')
   const [query, setQuery] = useState('')
   const [selectedProduct, setSelectedProduct] = useState(null)
   const [activeNav, setActiveNav] = useState(navItems[0])
   const [curtainStage, setCurtainStage] = useState('idle')
-  const [sortAscending, setSortAscending] = useState(true)
   const pendingNavigation = useRef(null)
   const curtainPanels = useMemo(() => Array.from({ length: 8 }, (_, index) => index), [])
 
@@ -26,7 +24,9 @@ export default function AppShell() {
     .map((product) => ({ ...product, mouseSpecs: mouseSpecifications[product.id] ?? {} }))
     .sort((first, second) => first.price - second.price), [])
 
-  const stores = useMemo(() => Object.values(products.reduce((directory, product) => {
+  const allListings = useMemo(() => [...products, ...keyboards], [])
+
+  const stores = useMemo(() => Object.values(allListings.reduce((directory, product) => {
     const store = directory[product.shop] ?? {
       name: product.shop,
       website: product.productUrl ? new URL(product.productUrl).origin : null,
@@ -35,19 +35,11 @@ export default function AppShell() {
     store.products += 1
     directory[product.shop] = store
     return directory
-  }, {})), [])
-
-  const visibleProducts = useMemo(() => {
-    const filtered = category === 'All' ? mice : mice.filter((product) => product.category === category)
-    return [...filtered].sort((first, second) => sortAscending
-      ? first.price - second.price
-      : second.price - first.price)
-  }, [category, mice, sortAscending])
+  }, {})), [allListings])
 
   const applyNavigation = ({ page, resetHome }) => {
     setActiveNav(page)
     if (resetHome) {
-      setCategory('All')
       setQuery('')
     } else if (page === 'Store Trust Directory' || page === 'Mouse Prices' || page === 'Keyboard Prices') {
       setQuery('')
@@ -90,29 +82,20 @@ export default function AppShell() {
       <Header navItems={navItems} activeNav={activeNav} onNavigate={navigateTo} />
       <main>
         {activeNav === 'Store Trust Directory' ? (
-          <StoreTrustDirectory stores={stores} products={products} query={query} onQueryChange={setQuery} />
+          <StoreTrustDirectory stores={stores} products={allListings} query={query} onQueryChange={setQuery} />
         ) : activeNav === 'Mouse Prices' ? (
           <MousePricesPage query={query} onQueryChange={setQuery} mice={mice} onProductSelect={setSelectedProduct} />
         ) : activeNav === 'Keyboard Prices' ? (
           <KeyboardPricesPage query={query} onQueryChange={setQuery} keyboards={keyboards} onProductSelect={setSelectedProduct} />
         ) : (
           <Marketplace
-            liveListingCount={products.length + keyboards.length}
+            liveListingCount={allListings.length}
             stores={stores}
-            mice={mice}
-            query={query}
-            category={category}
-            sortAscending={sortAscending}
-            visibleProducts={visibleProducts}
-            onQueryChange={setQuery}
-            onCategoryChange={setCategory}
-            onSortToggle={() => setSortAscending((current) => !current)}
             onNavigate={navigateTo}
-            onProductSelect={setSelectedProduct}
           />
         )}
       </main>
-      <ProductDetailsDialog product={selectedProduct} onClose={() => setSelectedProduct(null)} />
+      <ProductDetailsDialog product={selectedProduct} mice={mice} keyboards={keyboards} onClose={() => setSelectedProduct(null)} />
       <PageCurtain stage={curtainStage} panels={curtainPanels} />
     </div>
   )

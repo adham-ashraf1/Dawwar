@@ -1,26 +1,36 @@
 import { useMemo, useState } from 'react'
 import Icon from './Icon'
-import ProductImage from './ProductImage'
+import { groupListingsByModel } from '../utils/listingModels'
 
 export default function KeyboardPricesPage({ query, onQueryChange, keyboards, onProductSelect }) {
   const [brand, setBrand] = useState('All')
   const [magneticOnly, setMagneticOnly] = useState(false)
   const [sortMode, setSortMode] = useState('lowest')
   const brands = useMemo(() => ['All', ...new Set(keyboards.map((product) => product.brand).filter(Boolean))], [keyboards])
+  const keyboardGroups = useMemo(() => groupListingsByModel(keyboards), [keyboards])
   const searchTerm = query.trim().toLowerCase()
 
-  const visibleKeyboards = keyboards.filter((product) => {
-    const searchText = `${product.name} ${product.brand ?? ''} ${product.color ?? ''} ${product.switchType ?? ''}`.toLowerCase()
-    return searchText.includes(searchTerm)
-      && (brand === 'All' || product.brand === brand)
-      && (!magneticOnly || product.isMagnetic)
-  }).sort((first, second) => {
-    if (sortMode === 'highest') return second.price - first.price
-    if (sortMode === 'saving') {
-      return ((second.oldPrice ?? second.price) - second.price) - ((first.oldPrice ?? first.price) - first.price)
-    }
-    return first.price - second.price
-  })
+  const searchResults = useMemo(() => {
+    if (!searchTerm) return []
+
+    return keyboardGroups
+      .filter((group) => (brand === 'All' || group.brand === brand)
+        && (!magneticOnly || group.offers.some((offer) => offer.isMagnetic))
+        && group.offers.some((offer) => (
+          `${offer.name} ${offer.brand ?? ''} ${offer.color ?? ''} ${offer.switchType ?? ''} ${offer.shop}`.toLowerCase().includes(searchTerm)
+        )))
+      .sort((first, second) => {
+        if (sortMode === 'highest') {
+          return second.offers[second.offers.length - 1].price - first.offers[first.offers.length - 1].price
+        }
+        if (sortMode === 'saving') {
+          const firstSaving = Math.max(...first.offers.map((offer) => (offer.oldPrice ?? offer.price) - offer.price))
+          const secondSaving = Math.max(...second.offers.map((offer) => (offer.oldPrice ?? offer.price) - offer.price))
+          return secondSaving - firstSaving
+        }
+        return first.offers[0].price - second.offers[0].price
+      })
+  }, [brand, keyboardGroups, magneticOnly, searchTerm, sortMode])
 
   const lowestPrice = keyboards.length ? Math.min(...keyboards.map((product) => product.price)) : 0
   const averagePrice = keyboards.length
@@ -34,7 +44,7 @@ export default function KeyboardPricesPage({ query, onQueryChange, keyboards, on
         <div className="price-catalog-copy">
           <p className="eyebrow">DAWWAR KEYBOARD PRICE RADAR</p>
           <h1>Find your<br /><em>next keyboard.</em></h1>
-          <p>Compare mechanical and magnetic gaming keyboards from trusted stores.</p>
+          <p>Search for a keyboard model to see available stores and compare prices side by side.</p>
         </div>
         <div className="price-catalog-board" aria-label="Keyboard price summary">
           <div><span>Starting at</span><strong>EGP {lowestPrice.toLocaleString('en-US')}</strong></div>
@@ -43,71 +53,93 @@ export default function KeyboardPricesPage({ query, onQueryChange, keyboards, on
         </div>
         <label className="price-catalog-search">
           <Icon name="search" size={20} />
-          <input aria-label="Search keyboards" value={query} onChange={(event) => onQueryChange(event.target.value)} placeholder="Search keyboard, brand or switch" />
+          <input
+            aria-label="Search keyboards"
+            autoComplete="off"
+            value={query}
+            onChange={(event) => onQueryChange(event.target.value)}
+            placeholder="Search keyboard, brand, switch or store"
+          />
         </label>
       </div>
 
-      <div className="price-catalog-filter-bar">
-        <div className="price-catalog-brand-pills" aria-label="Filter by keyboard brand">
-          {brands.map((item) => (
-            <button type="button" key={item} className={brand === item ? 'active' : ''} onClick={() => setBrand(item)}>{item}</button>
-          ))}
-        </div>
-        <div className="keyboard-filter-controls">
-          <button type="button" className={`keyboard-magnetic-toggle${magneticOnly ? ' active' : ''}`} aria-pressed={magneticOnly} onClick={() => setMagneticOnly((current) => !current)}>
-            Magnetic switches
-          </button>
-          <select className="price-catalog-sort" value={sortMode} onChange={(event) => setSortMode(event.target.value)} aria-label="Sort keyboard listings">
-            <option value="lowest">Lowest price</option>
-            <option value="highest">Highest price</option>
-            <option value="saving">Biggest saving</option>
-          </select>
-        </div>
-      </div>
-
-      <div className="price-catalog-results-heading">
-        <div>
-          <p className="eyebrow">{sortMode === 'lowest' ? 'LOWEST PRICE FIRST' : sortMode === 'highest' ? 'PREMIUM PICKS' : 'BEST SAVINGS'}</p>
-          <h2>{brand === 'All' ? 'All keyboards' : `${brand} keyboards`}</h2>
-        </div>
-        <p>{visibleKeyboards.length} {visibleKeyboards.length === 1 ? 'keyboard' : 'keyboards'} found</p>
-      </div>
-
-      {visibleKeyboards.length > 0 ? (
-        <div className="product-grid price-catalog-product-grid">
-          {visibleKeyboards.map((product, index) => {
-            const saving = Math.max(0, (product.oldPrice ?? product.price) - product.price)
-            return (
-              <article className="product-card price-catalog-product-card" key={product.id}>
-                <button type="button" className="product-image-trigger" aria-label={`View details for ${product.name}`} onClick={() => onProductSelect(product)}>
-                  <div className="product-image">
-                    <span className="price-catalog-rank">#{String(index + 1).padStart(2, '0')}</span>
-                    {saving > 0 && <span className="price-catalog-saving">Save EGP {saving.toLocaleString('en-US')}</span>}
-                    <span className="badge">{product.badge}</span>
-                    <ProductImage src={product.image} alt="" />
-                  </div>
-                </button>
-                <div className="product-info">
-                  <p className="category">{product.brand}{product.color ? ` · ${product.color}` : ''}</p>
-                  <h3><button type="button" className="price-catalog-name" onClick={() => onProductSelect(product)}>{product.name}</button></h3>
-                  {product.isMagnetic && <span className="keyboard-magnetic-label">Magnetic switches</span>}
-                  <div className="rating">{product.rating > 0 ? <><span>★★★★★</span><small>({product.reviews} reviews)</small></> : <small>No reviews yet</small>}</div>
-                  <div className="price-catalog-price-row">
-                    <strong>{product.currency ?? 'EGP'} {product.price.toLocaleString('en-US')}</strong>
-                    {saving > 0 && <del>{product.currency ?? 'EGP'} {product.oldPrice.toLocaleString('en-US')}</del>}
-                  </div>
-                  <a className="product-deal" href={product.productUrl} target="_blank" rel="noreferrer">View at {product.shop} <Icon name="arrow" size={16} /></a>
-                </div>
-              </article>
-            )
-          })}
+      {!searchTerm ? (
+        <div className="catalog-search-prompt">
+          <span className="catalog-search-prompt-icon"><Icon name="search" size={22} /></span>
+          <div>
+            <strong>Search to compare keyboard prices</strong>
+            <p>Type a model, brand, switch type, or store name to find matching keyboards.</p>
+          </div>
         </div>
       ) : (
-        <div className="price-catalog-empty">
-          <strong>No keyboards found</strong>
-          <p>Try a different search or clear the filters.</p>
-          <button type="button" onClick={() => { onQueryChange(''); setBrand('All'); setMagneticOnly(false) }}>Reset filters</button>
-        </div>
+        <section className="catalog-search-section" aria-label="Keyboard search results">
+          <div className="price-catalog-filter-bar">
+            <div className="price-catalog-brand-pills" aria-label="Filter by keyboard brand">
+              {brands.map((item) => (
+                <button type="button" key={item} className={brand === item ? 'active' : ''} onClick={() => setBrand(item)}>{item}</button>
+              ))}
+            </div>
+            <div className="keyboard-filter-controls">
+              <button
+                type="button"
+                className={`keyboard-magnetic-toggle${magneticOnly ? ' active' : ''}`}
+                aria-pressed={magneticOnly}
+                onClick={() => setMagneticOnly((current) => !current)}
+              >
+                Magnetic switches
+              </button>
+              <select className="price-catalog-sort" value={sortMode} onChange={(event) => setSortMode(event.target.value)} aria-label="Sort keyboard search results">
+                <option value="lowest">Lowest price</option>
+                <option value="highest">Highest price</option>
+                <option value="saving">Biggest saving</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="catalog-search-heading">
+            <div>
+              <p className="eyebrow">{sortMode === 'lowest' ? 'LOWEST PRICE FIRST' : sortMode === 'highest' ? 'PREMIUM PICKS' : 'BEST SAVINGS'}</p>
+              <h2>{searchResults.length} {searchResults.length === 1 ? 'model' : 'models'} found</h2>
+            </div>
+          </div>
+
+          {searchResults.length > 0 ? (
+            <div className="catalog-search-results">
+              {searchResults.map((group) => (
+                <button
+                  type="button"
+                  className="catalog-search-result"
+                  key={group.key}
+                  aria-label={`Compare store prices for ${group.title}`}
+                  onClick={() => onProductSelect(group.offers[0])}
+                >
+                  <span className="catalog-search-result-info">
+                    <small>{group.brand}{group.offers.some((offer) => offer.isMagnetic) ? ' · Magnetic switches' : ''}</small>
+                    <strong>{group.title}</strong>
+                    <span>{group.storeCount} {group.storeCount === 1 ? 'store' : 'stores'} · {group.offers.length} {group.offers.length === 1 ? 'offer' : 'offers'}</span>
+                  </span>
+                  <span className="catalog-search-result-price">
+                    <small>From</small>
+                    <strong>{group.offers[0].currency ?? 'EGP'} {group.offers[0].price.toLocaleString('en-US')}</strong>
+                    <span>View prices <Icon name="arrow" size={15} /></span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="price-catalog-empty">
+              <strong>No keyboards found</strong>
+              <p>Try a different model, brand, switch type, or store name.</p>
+              <button type="button" onClick={() => {
+                setBrand('All')
+                setMagneticOnly(false)
+                onQueryChange('')
+              }}>
+                Clear search
+              </button>
+            </div>
+          )}
+        </section>
       )}
     </section>
   )

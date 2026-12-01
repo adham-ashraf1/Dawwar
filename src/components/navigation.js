@@ -1,1 +1,1 @@
-export const navItems = ['Price Comparison', 'Store Trust Directory', 'Mouse Prices', 'Keyboard Prices']
+export const navItems = ['Home', 'Store Trust Directory', 'Mouse Prices', 'Keyboard Prices']

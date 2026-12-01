@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import Icon from './Icon'
 import ProductImage from './ProductImage'
+import { getListingModelKey, groupListingsByModel } from '../utils/listingModels'
 
 const mouseSpecificationFields = [
   ['sensor', 'Sensor'],
@@ -18,7 +19,7 @@ const mouseSpecificationFields = [
   ['features', 'Other features'],
 ]
 
-export default function ProductDetailsDialog({ product, onClose }) {
+export default function ProductDetailsDialog({ product, mice, keyboards, onClose }) {
   const dialogRef = useRef(null)
 
   useEffect(() => {
@@ -37,6 +38,10 @@ export default function ProductDetailsDialog({ product, onClose }) {
   const saving = Math.max(0, (product.oldPrice ?? product.price) - product.price)
   const mouseSpecifications = mouseSpecificationFields
     .filter(([key]) => product.mouseSpecs?.[key])
+  const comparableListings = product.category === 'Mice' ? mice : product.category === 'Keyboards' ? keyboards : []
+  const storeOffers = comparableListings.length > 0
+    ? groupListingsByModel(comparableListings).find((group) => group.key === getListingModelKey(product))?.offers ?? []
+    : []
 
   return (
     <dialog
@@ -75,6 +80,23 @@ export default function ProductDetailsDialog({ product, onClose }) {
             {product.isMagnetic && <div><dt>Magnetic switches</dt><dd>Yes</dd></div>}
             <div><dt>Rating</dt><dd>{product.rating > 0 ? `${product.rating} / 5 (${product.reviews} reviews)` : 'No reviews yet'}</dd></div>
           </dl>
+          {storeOffers.length > 0 && (
+            <section className="product-store-offers" aria-label="Available store prices">
+              <h3>Available store prices</h3>
+              <div>
+                {storeOffers.map((offer) => (
+                  <article key={`${offer.shop}-${offer.id}`}>
+                    <div className="product-store-offer-details">
+                      <strong>{offer.shop}</strong>
+                      <span>{offer.name}{offer.color ? ` · ${offer.color}` : ''}</span>
+                    </div>
+                    <strong className="product-store-offer-price">{offer.currency ?? 'EGP'} {offer.price.toLocaleString('en-US')}</strong>
+                    <a href={offer.productUrl} target="_blank" rel="noreferrer">Shop <Icon name="arrow" size={14} /></a>
+                  </article>
+                ))}
+              </div>
+            </section>
+          )}
           {mouseSpecifications.length > 0 && (
             <>
               <h3 className="product-specs-heading">Mouse specifications</h3>
@@ -86,9 +108,6 @@ export default function ProductDetailsDialog({ product, onClose }) {
               <p className="product-specs-note">Specifications are based on the product listing and may vary by revision. Grip fit is a general guide based on shape; comfort depends on hand size and preference.</p>
             </>
           )}
-          <a className="product-details-deal" href={product.productUrl} target="_blank" rel="noreferrer">
-            View at {product.shop} <Icon name="arrow" size={17} />
-          </a>
         </div>
       </div>
     </dialog>
