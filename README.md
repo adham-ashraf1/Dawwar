@@ -23,20 +23,20 @@ npm run dev
 npm run build
 ```
 
-## Scraped store feeds
+## Store data feeds
 
-Each scraper reads its shop's public product API and writes a validated mouse
-and keyboard feed in `public/data/`. The site loads the feeds from those static
-files and falls back to the checked-in listings if they cannot be loaded.
+The site loads mouse and keyboard feeds from `public/data/` and falls back to
+the checked-in listings if a feed cannot be loaded. HardwareMarket uses its
+saved feed because GitHub-hosted runners are blocked from its product API.
+Compumarts is refreshed from its public Shopify API.
 
 ```bash
-npm run scrape:hardwaremarket
 npm run scrape:compumarts
 npm run test:scrapers
 ```
 
-GitHub Actions scrapes both stores every six hours and deploys the site to
-GitHub Pages. A deployment only happens after both scrapes, validation, and the
-site build succeed, so a failed run leaves the existing Pages deployment live.
-The workflow also runs on pushes to `main` and can be started manually from the
-repository's Actions tab.
+GitHub Actions refreshes Compumarts every six hours and deploys the site to
+GitHub Pages. If that scrape fails, the saved Compumarts feed is retained and
+the workflow reports the failure after deploying. HardwareMarket data changes
+only when its saved feed is updated manually. The workflow also runs on pushes
+to `main` and can be started manually from the repository's Actions tab.

@@ -8,9 +8,8 @@
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "scrape:hardwaremarket": "node scripts/scrapers/hardwaremarket.js",
     "scrape:compumarts": "node scripts/scrapers/compumarts.js",
-    "test:scrapers": "node --test scripts/scrapers/hardwaremarket.test.js scripts/scrapers/compumarts.test.js src/utils/loadStoreFeeds.test.js"
+    "test:scrapers": "node --test scripts/scrapers/compumarts.test.js src/utils/loadStoreFeeds.test.js"
   },
   "dependencies": {
     "react": "^19.3.1",

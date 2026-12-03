@@ -39,10 +39,6 @@ jobs:
         run: |
           npm run lint
           npm run test:scrapers
-      - name: Scrape HardwareMarket
-        id: scrape_hardwaremarket
-        continue-on-error: true
-        run: npm run scrape:hardwaremarket
       - name: Scrape Compumarts
         id: scrape_compumarts
         continue-on-error: true
@@ -61,12 +57,10 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
       - name: Report scraper failures
-        if: ${{ steps.scrape_hardwaremarket.outcome == 'failure' || steps.scrape_compumarts.outcome == 'failure' }}
+        if: ${{ steps.scrape_compumarts.outcome == 'failure' }}
         env:
-          HARDWAREMARKET_RESULT: ${{ steps.scrape_hardwaremarket.outcome }}
           COMPUMARTS_RESULT: ${{ steps.scrape_compumarts.outcome }}
         run: |
-          echo "One or more store scrapes failed; the site was deployed with the last saved feed for each failed store." >> "$GITHUB_STEP_SUMMARY"
-          echo "HardwareMarket: $HARDWAREMARKET_RESULT" >> "$GITHUB_STEP_SUMMARY"
+          echo "Compumarts scraping failed; the site was deployed with its last saved feed." >> "$GITHUB_STEP_SUMMARY"
           echo "Compumarts: $COMPUMARTS_RESULT" >> "$GITHUB_STEP_SUMMARY"
           exit 1
