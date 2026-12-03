@@ -2351,6 +2351,7 @@ h3,
 }
 
 .logo:focus-visible,
+.nav-toggle:focus-visible,
 .nav button:focus-visible,
 .market-toolbar button:focus-visible,
 .market-heading button:focus-visible,
@@ -3150,6 +3151,7 @@ h3,
   }
 
   .price-catalog-hero {
+    grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       "copy"
       "search"
@@ -3204,6 +3206,10 @@ h3,
 }
 
 @media (max-width: 560px) {
+  body {
+    min-width: 0;
+  }
+
   .header {
     padding: 0 12px;
     grid-template-columns: auto minmax(0, 1fr);
@@ -3711,5 +3717,164 @@ h3,
     min-height: 0;
     gap: 18px;
     padding: 24px;
+  }
+}
+
+.nav-toggle {
+  display: none;
+}
+
+.nav-backdrop {
+  display: none;
+}
+
+@media (max-width: 560px) {
+  .header {
+    height: 68px;
+    min-height: 68px;
+    padding: 0 16px;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    grid-template-rows: 68px;
+  }
+
+  .logo {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .nav-toggle {
+    width: 44px;
+    height: 44px;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+    display: flex;
+    grid-column: 2;
+    grid-row: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .nav-toggle span {
+    width: 22px;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--ink);
+    transition: transform 160ms ease, opacity 160ms ease;
+  }
+
+  .nav-toggle.open span:first-child {
+    transform: translateY(7px) rotate(45deg);
+  }
+
+  .nav-toggle.open span:nth-child(2) {
+    opacity: 0;
+  }
+
+  .nav-toggle.open span:last-child {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  .nav {
+    position: absolute;
+    z-index: 2;
+    top: 68px;
+    left: auto;
+    right: 0;
+    width: min(82vw, 320px);
+    max-width: 100%;
+    height: calc(100vh - 68px);
+    min-width: 0;
+    margin: 0;
+    padding: 24px 20px;
+    border-left: 1px solid var(--line);
+    background: var(--surface);
+    box-shadow: -12px 0 32px rgba(17, 24, 39, 0.14);
+    display: flex;
+    grid-column: auto;
+    grid-row: auto;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    justify-self: auto;
+    gap: 4px;
+    overflow-y: auto;
+    transform: translateX(100%);
+    visibility: hidden;
+    transition: transform 240ms ease, visibility 0s linear 240ms;
+  }
+
+  .nav.nav-open {
+    transform: translateX(0);
+    visibility: visible;
+    transition: transform 240ms ease, visibility 0s;
+  }
+
+  .nav-backdrop {
+    position: absolute;
+    z-index: 1;
+    top: 68px;
+    right: 0;
+    left: 0;
+    width: auto;
+    height: calc(100vh - 68px);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: rgba(17, 24, 39, 0.42);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    display: block;
+    transition: opacity 240ms ease, visibility 0s linear 240ms;
+  }
+
+  .nav-backdrop.nav-backdrop-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity 240ms ease, visibility 0s;
+  }
+
+  .nav button {
+    width: 100%;
+    height: 44px;
+    padding: 0 12px;
+    border-radius: 9px;
+    text-align: left;
+    font-size: 14px;
+  }
+
+  @media (max-width: 560px) and (prefers-reduced-motion: reduce) {
+    .nav,
+    .nav-backdrop {
+      transition: none;
+    }
+  }
+
+  .price-catalog-hero {
+    padding: 28px 20px;
+  }
+
+  .price-catalog-board {
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .price-catalog-board div {
+    padding: 12px 4px;
+  }
+
+  .price-catalog-board span {
+    font-size: 9px;
+    letter-spacing: 0.2px;
+  }
+
+  .price-catalog-board strong {
+    font-size: clamp(12px, 4vw, 16px);
+    white-space: normal;
   }
 }
