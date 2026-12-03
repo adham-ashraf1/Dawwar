@@ -66,6 +66,16 @@ img {
     var(--pop-cream);
 }
 
+.store-feed-warning {
+  margin: 0;
+  padding: 10px 4vw;
+  border-bottom: 2px solid var(--chartreuse);
+  background: #fff3cd;
+  color: var(--ink);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
 /* ==============================
    Header
    ============================== */

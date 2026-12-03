@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import products from '../data/products.json'
-import keyboards from '../data/keyboards.json'
+import legacyProducts from '../data/products.json'
+import legacyKeyboards from '../data/keyboards.json'
 import mouseSpecifications from '../data/mouseSpecifications.json'
+import { mergeStoreFeeds } from '../utils/storeFeeds'
+import { loadStoreFeeds } from '../utils/loadStoreFeeds'
 import Header from './Header'
 import PageCurtain from './PageCurtain'
 import StoreTrustDirectory from './StoreTrustDirectory'
@@ -16,15 +18,39 @@ export default function AppShell() {
   const [selectedProduct, setSelectedProduct] = useState(null)
   const [activeNav, setActiveNav] = useState(navItems[0])
   const [curtainStage, setCurtainStage] = useState('idle')
+  const [shopFeeds, setShopFeeds] = useState([])
+  const [feedLoadError, setFeedLoadError] = useState(false)
   const pendingNavigation = useRef(null)
   const curtainPanels = useMemo(() => Array.from({ length: 8 }, (_, index) => index), [])
 
-  const mice = useMemo(() => products
+  useEffect(() => {
+    let active = true
+    loadStoreFeeds()
+      .then((feeds) => {
+        if (active) setShopFeeds(feeds)
+      })
+      .catch((error) => {
+        console.error('Failed to load live store feeds:', error)
+        if (active) setFeedLoadError(true)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const listings = useMemo(
+    () => mergeStoreFeeds([...legacyProducts, ...legacyKeyboards], shopFeeds),
+    [shopFeeds],
+  )
+
+  const mice = useMemo(() => listings
     .filter((product) => product.category === 'Mice')
     .map((product) => ({ ...product, mouseSpecs: mouseSpecifications[product.id] ?? {} }))
-    .sort((first, second) => first.price - second.price), [])
+    .sort((first, second) => first.price - second.price), [listings])
 
-  const allListings = useMemo(() => [...products, ...keyboards], [])
+  const keyboards = useMemo(() => listings.filter((product) => product.category === 'Keyboards'), [listings])
+  const allListings = listings
 
   const stores = useMemo(() => Object.values(allListings.reduce((directory, product) => {
     const store = directory[product.shop] ?? {
@@ -81,6 +107,11 @@ export default function AppShell() {
     <div className="app">
       <Header navItems={navItems} activeNav={activeNav} onNavigate={navigateTo} />
       <main>
+        {feedLoadError && (
+          <p className="store-feed-warning" role="alert">
+            Live store feeds could not be loaded. Showing the saved listings instead.
+          </p>
+        )}
         {activeNav === 'Store Trust Directory' ? (
           <StoreTrustDirectory stores={stores} products={allListings} query={query} onQueryChange={setQuery} />
         ) : activeNav === 'Mouse Prices' ? (
