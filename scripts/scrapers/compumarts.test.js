@@ -4,6 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { normalizeProduct, scrapeCompumarts } from './compumarts.js'
+import { mergeStoreFeeds } from '../../src/utils/storeFeeds.js'
 
 function makeProduct(id, overrides = {}) {
   return {
@@ -54,6 +55,32 @@ test('normalizes Shopify variants into Dawwar listings', () => {
     product_type: 'Mouse Pads',
     title: 'Extended Mouse Pad',
   }), makeProduct(13).variants[0]), null)
+  assert.equal(normalizeProduct(makeProduct(14, {
+    vendor: 'Logitech',
+  }), makeProduct(14).variants[0]), null)
+  assert.equal(normalizeProduct(makeProduct(15, {
+    product_type: 'Mice',
+    title: 'Redragon BM-2638 Wireless Office Mouse, 2400 DPI',
+  }), makeProduct(15).variants[0]), null)
+  assert.equal(normalizeProduct(makeProduct(16, {
+    title: 'ATTACK SHARK KS01 Keyboard Switch Puller Accessory',
+  }), makeProduct(16).variants[0]), null)
+})
+
+test('keeps saved and refreshed listings within the gaming product scope', () => {
+  const listings = mergeStoreFeeds([
+    { brand: 'AULA', category: 'Keyboards', name: 'RGB Mechanical Keyboard', shop: 'Saved' },
+    { brand: 'AJAZZ', category: 'Mice', name: 'AJAZZ I300 Vertical Wireless Mouse', shop: 'Saved' },
+    { brand: 'VXE', category: 'Mice', name: 'VXE Dragonfly R1 26,000 DPI PAW3395', shop: 'Saved' },
+  ], [{
+    shop: 'Live',
+    products: [
+      { brand: 'Redragon', category: 'Keyboards', name: 'RGB Mechanical Gaming Keyboard' },
+      { brand: 'Logitech', category: 'Mice', name: 'Gaming Mouse RGB' },
+    ],
+  }])
+
+  assert.deepEqual(listings.map(({ brand }) => brand), ['VXE', 'Redragon'])
 })
 
 test('scrapes all pages and writes the normalized feed', async (t) => {

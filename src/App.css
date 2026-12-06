@@ -2336,6 +2336,7 @@ h3,
   backdrop-filter: blur(14px);
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  direction: ltr;
 }
 
 .logo {
@@ -3733,7 +3734,7 @@ h3,
     height: 68px;
     min-height: 68px;
     padding: 0 16px;
-    grid-template-columns: minmax(0, 1fr) 44px;
+    grid-template-columns: minmax(0, 1fr) 44px auto;
     grid-template-rows: 68px;
   }
 
@@ -3877,4 +3878,295 @@ h3,
     font-size: clamp(12px, 4vw, 16px);
     white-space: normal;
   }
+}
+
+.header-controls {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.theme-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.language-toggle {
+  min-height: 34px;
+  padding: 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.language-toggle:hover {
+  border-color: var(--electric-blue);
+}
+
+.language-toggle:focus-visible {
+  outline: 2px solid var(--electric-blue);
+  outline-offset: 3px;
+}
+
+.theme-control-label {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.theme-toggle {
+  flex: 0 0 auto;
+  width: 50px;
+  height: 30px;
+  padding: 3px;
+  border: 0;
+  border-radius: 999px;
+  background: #b7c0cc;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  transition: background-color 180ms ease;
+}
+
+.header .theme-toggle.is-dark {
+  background: #000000;
+}
+
+.theme-toggle-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #f7f7f7;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+  transform: translateX(0);
+  transition: transform 180ms ease;
+}
+
+.theme-toggle.is-dark .theme-toggle-thumb {
+  transform: translateX(20px);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--electric-blue);
+  outline-offset: 3px;
+}
+
+.app[data-theme='dark'] {
+  --ice-blue: #263a50;
+  --electric-blue: #70aaff;
+  --chartreuse: #cad879;
+  --pop-yellow: var(--chartreuse);
+  --pop-pink: #1d2b3a;
+  --pop-blue: #1a2837;
+  --pop-purple: #2e73cd;
+  --pop-cream: #111923;
+  --ink: #f1f5f9;
+  --surface: #192432;
+  --surface-muted: #202d3b;
+  --line: #364557;
+  --muted: #a9b5c5;
+  --accent-soft: #263a50;
+  color: var(--ink);
+  color-scheme: dark;
+  background: #111923;
+}
+
+.app[data-theme='dark'] .header {
+  background: rgba(17, 25, 35, 0.94);
+}
+
+.app[data-theme='dark'] .nav button:not(.active):hover {
+  border-color: var(--line);
+  background: var(--surface);
+}
+
+.app[data-theme='dark'] .nav button.active {
+  color: #101923;
+}
+
+.app[data-theme='dark'] :is(
+  .market-search,
+  .category-pills button,
+  .market-card,
+  .market-compare-toggle,
+  .compare-selection-products button,
+  .compare-clear,
+  .product-details-dialog,
+  .product-compare-dialog,
+  .directory-search,
+  .store-card,
+  .price-catalog-search,
+  .price-catalog-brand-pills button,
+  .price-catalog-product-card,
+  .price-catalog-saving,
+  .price-catalog-rank,
+  .price-catalog-empty,
+  .directory-empty,
+  .price-catalog-sort,
+  .keyboard-magnetic-toggle
+) {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.app[data-theme='dark'] .store-feed-warning {
+  border-bottom-color: var(--chartreuse);
+  background: #39351f;
+  color: var(--ink);
+}
+
+.app[data-theme='dark'] .product-compare-table thead th {
+  background: var(--surface-muted);
+}
+
+.app[data-theme='dark'] :is(
+  .category-pills button.active,
+  .price-catalog-brand-pills button.active,
+  .store-visit,
+  .directory-empty button,
+  .price-catalog-empty button,
+  .product-details-badge
+) {
+  color: var(--midnight-navy);
+}
+
+.app[data-theme='dark'] .market-badge {
+  color: var(--ink);
+}
+
+.app[data-theme='dark'] :is(
+  .store-visit:hover,
+  .directory-empty button:hover,
+  .price-catalog-empty button:hover
+) {
+  color: var(--ink);
+}
+
+.app[data-theme='dark'] .compare-open {
+  border-color: var(--pop-purple) !important;
+  background: var(--pop-purple) !important;
+  color: #ffffff;
+}
+
+.app[data-theme='dark'] .price-catalog-product-card .product-deal {
+  border-color: var(--pop-purple);
+  background: var(--pop-purple);
+  color: #ffffff;
+}
+
+.app[data-theme='dark'] .price-catalog-product-card .product-deal:hover {
+  background: #245fa9;
+}
+
+.app[data-theme='dark'] :is(
+  .nav button,
+  .market-search span,
+  .market-search input::placeholder,
+  .hero-subtitle,
+  .market-empty,
+  .market-card-copy > p,
+  .market-card-footer div span,
+  .compare-selection-copy span,
+  .product-details-price del,
+  .product-details-specs dt,
+  .product-specs-note,
+  .price-catalog-copy > p:last-child,
+  .price-catalog-board span,
+  .price-catalog-search input::placeholder,
+  .price-catalog-results-heading > p,
+  .price-catalog-product-card .category,
+  .price-catalog-price-row del,
+  .trust-hero-copy > p:last-child,
+  .trust-score-board span,
+  .trust-score-main small,
+  .store-rank,
+  .store-label,
+  .store-details > p:last-child,
+  .store-status,
+  .store-no-link,
+  .directory-disclaimer p
+) {
+  color: var(--muted);
+}
+
+.app[data-theme='dark'] .price-catalog-copy h1 em {
+  color: var(--chartreuse);
+}
+
+.app[data-theme='dark'] :is(
+  .feature-editorial-head h2,
+  .feature-journey strong,
+  .price-catalog-product-card .badge
+) {
+  color: var(--ink);
+}
+
+.app[data-theme='dark'] .home-explore-link:hover {
+  color: var(--electric-blue);
+}
+
+.app[data-theme='dark'] :is(.price-catalog-product-card:hover, .store-card:hover) {
+  border-color: var(--line);
+}
+
+@media (max-width: 560px) {
+  .header-controls {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+    gap: 8px;
+  }
+
+  .theme-control {
+    gap: 6px;
+  }
+
+  .theme-control-label {
+    display: none;
+  }
+
+  .theme-toggle {
+    width: 46px;
+    height: 28px;
+  }
+
+  .theme-toggle-thumb {
+    width: 22px;
+    height: 22px;
+  }
+
+  .theme-toggle.is-dark .theme-toggle-thumb {
+    transform: translateX(18px);
+  }
+
+  .language-toggle {
+    min-height: 32px;
+    padding: 0 8px;
+    font-size: 11px;
+  }
+}
+
+.app[dir='rtl'] main {
+  direction: rtl;
+}
+
+.app[dir='rtl'] .nav {
+  direction: rtl;
+}
+
+.app[dir='rtl'] .nav button {
+  text-align: right;
+}
+
+.app[dir='rtl'] :is(input, textarea, select) {
+  text-align: right;
 }

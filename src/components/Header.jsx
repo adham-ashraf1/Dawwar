@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
+import { translate } from '../utils/translations'
 
-export default function Header({ navItems, activeNav, onNavigate }) {
+export default function Header({ navItems, activeNav, onNavigate, theme, onThemeToggle, language, onLanguageToggle }) {
   const [menuOpen, setMenuOpen] = useState(false)
 
   useEffect(() => {
@@ -18,7 +19,7 @@ export default function Header({ navItems, activeNav, onNavigate }) {
     <header className={`header${menuOpen ? ' menu-open' : ''}`}>
       <button
         className="logo"
-        aria-label="Go to home"
+        aria-label={translate(language, 'Go to home')}
         onClick={() => {
           setMenuOpen(false)
           onNavigate(navItems[0], true)
@@ -29,7 +30,7 @@ export default function Header({ navItems, activeNav, onNavigate }) {
       <button
         className={`nav-toggle${menuOpen ? ' open' : ''}`}
         type="button"
-        aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+        aria-label={translate(language, menuOpen ? 'Close navigation menu' : 'Open navigation menu')}
         aria-expanded={menuOpen}
         aria-controls="primary-navigation"
         onClick={() => setMenuOpen((open) => !open)}
@@ -41,7 +42,7 @@ export default function Header({ navItems, activeNav, onNavigate }) {
       <button
         className={`nav-backdrop${menuOpen ? ' nav-backdrop-open' : ''}`}
         type="button"
-        aria-label="Close navigation menu"
+        aria-label={translate(language, 'Close navigation menu')}
         aria-hidden={!menuOpen}
         tabIndex={menuOpen ? 0 : -1}
         onClick={() => setMenuOpen(false)}
@@ -49,7 +50,7 @@ export default function Header({ navItems, activeNav, onNavigate }) {
       <nav
         className={`nav${menuOpen ? ' nav-open' : ''}`}
         id="primary-navigation"
-        aria-label="Primary navigation"
+        aria-label={translate(language, 'Primary navigation')}
       >
         {navItems.map((item) => (
           <button
@@ -60,10 +61,34 @@ export default function Header({ navItems, activeNav, onNavigate }) {
               onNavigate(item)
             }}
           >
-            {item}
+            {translate(language, item)}
           </button>
         ))}
       </nav>
+      <div className="header-controls">
+        <div className="theme-control">
+          <span className="theme-control-label">{translate(language, 'Dark mode')}</span>
+          <button
+            className={`theme-toggle${theme === 'dark' ? ' is-dark' : ''}`}
+            type="button"
+            role="switch"
+            aria-label={translate(language, 'Dark mode')}
+            aria-checked={theme === 'dark'}
+            title={translate(language, 'Switch between light and dark mode')}
+            onClick={onThemeToggle}
+          >
+            <span className="theme-toggle-thumb" />
+          </button>
+        </div>
+        <button
+          className="language-toggle"
+          type="button"
+          aria-label={translate(language, language === 'en' ? 'Switch to Arabic' : 'Switch to English')}
+          onClick={onLanguageToggle}
+        >
+          {language === 'en' ? 'العربية' : 'English'}
+        </button>
+      </div>
     </header>
   )
 }

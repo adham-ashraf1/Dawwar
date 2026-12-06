@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { mkdir, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { isSupportedProduct } from '../../src/utils/productScope.js'
 
 const API_URL = 'https://www.compumarts.com/products.json'
 const PAGE_SIZE = 250
@@ -39,6 +40,7 @@ export function normalizeProduct(product, variant) {
   if (!product.id || !product.handle || !product.title || !variant?.id) {
     throw new Error(`Compumarts product ${product.id ?? '(missing id)'} is missing required fields`)
   }
+  if (!isSupportedProduct({ category, brand: product.vendor, name: product.title })) return null
 
   const price = parsePrice(variant.price, product.id, 'price')
   const regularPrice = variant.compare_at_price
@@ -85,7 +87,7 @@ export function validateListings(listings) {
   const ids = new Set()
   for (const listing of listings) {
     if (!listing || !listing.id || !listing.name || !Number.isFinite(listing.price) || listing.price <= 0
-      || !['Mice', 'Keyboards'].includes(listing.category) || !listing.productUrl) {
+      || !isSupportedProduct(listing) || !listing.productUrl) {
       throw new Error(`${SHOP_NAME} feed validation failed: invalid product listing`)
     }
     if (ids.has(listing.id)) throw new Error(`${SHOP_NAME} feed validation failed: duplicate variant id ${listing.id}`)

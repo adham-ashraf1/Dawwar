@@ -9,7 +9,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "scrape:compumarts": "node scripts/scrapers/compumarts.js",
-    "test:scrapers": "node --test scripts/scrapers/compumarts.test.js src/utils/loadStoreFeeds.test.js"
+    "test:scrapers": "node --test scripts/scrapers/compumarts.test.js src/utils/loadStoreFeeds.test.js src/utils/listingModels.test.js"
   },
   "dependencies": {
     "react": "^19.3.1",

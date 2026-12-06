@@ -1,4 +1,4 @@
-const modelQualifiers = new Set(['pro', 'ultra', 'se', 'v2', 'v3', 'plus', 'max', 'mini', 'mini+', 'apex', 'nl', 'mc', 'he', 'rapid', 'trigger'])
+const modelQualifiers = new Set(['pro', 'ultra', 'se', 'se+', 'v2', 'v3', 'plus', 'max', 'mini', 'mini+', 'apex', 'nl', 'mc', 'he', 'rapid', 'trigger'])
 
 export function getListingModelKey(product) {
   const brandTokens = (product.brand ?? '').toLowerCase().split(/\s+/).filter(Boolean)
@@ -35,12 +35,20 @@ export function groupListingsByModel(listings) {
       `${product.shop}|${product.productUrl}|${product.price}`,
       product,
     ])).values()].sort((first, second) => first.price - second.price)
+    const colorOptions = new Map()
+    for (const offer of offers) {
+      if (typeof offer.color !== 'string' || !offer.color.trim()) continue
+      const color = offer.color.trim()
+      colorOptions.set(color.toLowerCase(), color)
+    }
+    const colors = [...colorOptions.values()].sort((first, second) => first.localeCompare(second))
 
     return {
       key,
       title: [...offers].sort((first, second) => first.name.length - second.name.length)[0].name,
       brand: offers[0].brand,
       offers,
+      colors,
       storeCount: new Set(offers.map((offer) => offer.shop)).size,
     }
   }).sort((first, second) => first.offers[0].price - second.offers[0].price)

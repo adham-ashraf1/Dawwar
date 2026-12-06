@@ -1,8 +1,10 @@
 import { useMemo, useState } from 'react'
 import Icon from './Icon'
 import { groupListingsByModel } from '../utils/listingModels'
+import { translate } from '../utils/translations'
 
-export default function KeyboardPricesPage({ query, onQueryChange, keyboards, onProductSelect }) {
+export default function KeyboardPricesPage({ query, onQueryChange, keyboards, onProductSelect, language }) {
+  const t = (text) => translate(language, text)
   const [brand, setBrand] = useState('All')
   const [magneticOnly, setMagneticOnly] = useState(false)
   const [sortMode, setSortMode] = useState('lowest')
@@ -39,26 +41,26 @@ export default function KeyboardPricesPage({ query, onQueryChange, keyboards, on
   const magneticCount = keyboards.filter((product) => product.isMagnetic).length
 
   return (
-    <section className="catalog keyboard-prices-page" aria-label="Keyboard price comparison">
+    <section className="catalog keyboard-prices-page" aria-label={t('Keyboard price comparison')}>
       <div className="price-catalog-hero">
         <div className="price-catalog-copy">
-          <p className="eyebrow">DAWWAR KEYBOARD PRICE RADAR</p>
-          <h1>Find your<br /><em>next keyboard.</em></h1>
-          <p>Search for a keyboard model to see available stores and compare prices side by side.</p>
+          <p className="eyebrow">{t('DAWWAR KEYBOARD PRICE RADAR')}</p>
+          <h1>{t('Find your')}<br /><em>{t('next keyboard.')}</em></h1>
+          <p>{t('Search for a keyboard model to see available stores and compare prices side by side.')}</p>
         </div>
-        <div className="price-catalog-board" aria-label="Keyboard price summary">
-          <div><span>Starting at</span><strong>EGP {lowestPrice.toLocaleString('en-US')}</strong></div>
-          <div><span>Average price</span><strong>EGP {averagePrice.toLocaleString('en-US')}</strong></div>
-          <div><span>Magnetic models</span><strong>{magneticCount}</strong></div>
+        <div className="price-catalog-board" aria-label={t('Keyboard price summary')}>
+          <div><span>{t('Starting at')}</span><strong>EGP {lowestPrice.toLocaleString('en-US')}</strong></div>
+          <div><span>{t('Average price')}</span><strong>EGP {averagePrice.toLocaleString('en-US')}</strong></div>
+          <div><span>{t('Magnetic models')}</span><strong>{magneticCount}</strong></div>
         </div>
         <label className="price-catalog-search">
           <Icon name="search" size={20} />
           <input
-            aria-label="Search keyboards"
+            aria-label={t('Search keyboards')}
             autoComplete="off"
             value={query}
             onChange={(event) => onQueryChange(event.target.value)}
-            placeholder="Search keyboard, brand, switch or store"
+            placeholder={t('Search keyboard, brand, switch or store')}
           />
         </label>
       </div>
@@ -67,16 +69,16 @@ export default function KeyboardPricesPage({ query, onQueryChange, keyboards, on
         <div className="catalog-search-prompt">
           <span className="catalog-search-prompt-icon"><Icon name="search" size={22} /></span>
           <div>
-            <strong>Search to compare keyboard prices</strong>
-            <p>Type a model, brand, switch type, or store name to find matching keyboards.</p>
+            <strong>{t('Search to compare keyboard prices')}</strong>
+            <p>{t('Type a model, brand, switch type, or store name to find matching keyboards.')}</p>
           </div>
         </div>
       ) : (
-        <section className="catalog-search-section" aria-label="Keyboard search results">
+        <section className="catalog-search-section" aria-label={t('Keyboard search results')}>
           <div className="price-catalog-filter-bar">
-            <div className="price-catalog-brand-pills" aria-label="Filter by keyboard brand">
+            <div className="price-catalog-brand-pills" aria-label={t('Filter by keyboard brand')}>
               {brands.map((item) => (
-                <button type="button" key={item} className={brand === item ? 'active' : ''} onClick={() => setBrand(item)}>{item}</button>
+                <button type="button" key={item} className={brand === item ? 'active' : ''} onClick={() => setBrand(item)}>{t(item)}</button>
               ))}
             </div>
             <div className="keyboard-filter-controls">
@@ -86,56 +88,62 @@ export default function KeyboardPricesPage({ query, onQueryChange, keyboards, on
                 aria-pressed={magneticOnly}
                 onClick={() => setMagneticOnly((current) => !current)}
               >
-                Magnetic switches
+                {t('Magnetic switches')}
               </button>
-              <select className="price-catalog-sort" value={sortMode} onChange={(event) => setSortMode(event.target.value)} aria-label="Sort keyboard search results">
-                <option value="lowest">Lowest price</option>
-                <option value="highest">Highest price</option>
-                <option value="saving">Biggest saving</option>
+              <select className="price-catalog-sort" value={sortMode} onChange={(event) => setSortMode(event.target.value)} aria-label={t('Sort keyboard search results')}>
+                <option value="lowest">{t('Lowest price')}</option>
+                <option value="highest">{t('Highest price')}</option>
+                <option value="saving">{t('Biggest saving')}</option>
               </select>
             </div>
           </div>
 
           <div className="catalog-search-heading">
             <div>
-              <p className="eyebrow">{sortMode === 'lowest' ? 'LOWEST PRICE FIRST' : sortMode === 'highest' ? 'PREMIUM PICKS' : 'BEST SAVINGS'}</p>
-              <h2>{searchResults.length} {searchResults.length === 1 ? 'model' : 'models'} found</h2>
+              <p className="eyebrow">{t(sortMode === 'lowest' ? 'LOWEST PRICE FIRST' : sortMode === 'highest' ? 'PREMIUM PICKS' : 'BEST SAVINGS')}</p>
+              <h2>{searchResults.length} {t(searchResults.length === 1 ? 'model found' : 'models found')}</h2>
             </div>
           </div>
 
           {searchResults.length > 0 ? (
             <div className="catalog-search-results">
-              {searchResults.map((group) => (
-                <button
-                  type="button"
-                  className="catalog-search-result"
-                  key={group.key}
-                  aria-label={`Compare store prices for ${group.title}`}
-                  onClick={() => onProductSelect(group.offers[0])}
-                >
-                  <span className="catalog-search-result-info">
-                    <small>{group.brand}{group.offers.some((offer) => offer.isMagnetic) ? ' · Magnetic switches' : ''}</small>
-                    <strong>{group.title}</strong>
-                    <span>{group.storeCount} {group.storeCount === 1 ? 'store' : 'stores'} · {group.offers.length} {group.offers.length === 1 ? 'offer' : 'offers'}</span>
-                  </span>
-                  <span className="catalog-search-result-price">
-                    <small>From</small>
-                    <strong>{group.offers[0].currency ?? 'EGP'} {group.offers[0].price.toLocaleString('en-US')}</strong>
-                    <span>View prices <Icon name="arrow" size={15} /></span>
-                  </span>
-                </button>
-              ))}
+              {searchResults.map((group) => {
+                const offerSummary = group.colors.length > 1
+                  ? `${group.storeCount} ${t(group.storeCount === 1 ? 'store' : 'stores')} · ${t('Colors')}: ${group.colors.map(t).join(', ')}`
+                  : `${group.storeCount} ${t(group.storeCount === 1 ? 'store' : 'stores')} · ${group.offers.length} ${t(group.offers.length === 1 ? 'offer' : 'offers')}`
+
+                return (
+                  <button
+                    type="button"
+                    className="catalog-search-result"
+                    key={group.key}
+                    aria-label={`${t('Compare store prices for')} ${group.title}`}
+                    onClick={() => onProductSelect(group.offers[0])}
+                  >
+                    <span className="catalog-search-result-info">
+                      <small>{group.brand}{group.offers.some((offer) => offer.isMagnetic) ? ` · ${t('Magnetic switches')}` : ''}</small>
+                      <strong>{group.title}</strong>
+                      <span>{offerSummary}</span>
+                    </span>
+                    <span className="catalog-search-result-price">
+                      <small>{t('From')}</small>
+                      <strong>{group.offers[0].currency ?? 'EGP'} {group.offers[0].price.toLocaleString('en-US')}</strong>
+                      <span>{t('View prices')} <Icon name="arrow" size={15} /></span>
+                    </span>
+                  </button>
+                )
+              })}
             </div>
           ) : (
             <div className="price-catalog-empty">
-              <strong>No keyboards found</strong>
-              <p>Try a different model, brand, switch type, or store name.</p>
+              <strong>{t('No keyboards found')}</strong>
+              <p>{t('Try a different model, brand, switch type, or store name.')}</p>
               <button type="button" onClick={() => {
                 setBrand('All')
                 setMagneticOnly(false)
                 onQueryChange('')
               }}>
-                Clear search
+                {t('Clear search')}
               </button>
             </div>
           )}

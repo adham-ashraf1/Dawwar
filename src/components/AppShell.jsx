@@ -4,6 +4,9 @@ import legacyKeyboards from '../data/keyboards.json'
 import mouseSpecifications from '../data/mouseSpecifications.json'
 import { mergeStoreFeeds } from '../utils/storeFeeds'
 import { loadStoreFeeds } from '../utils/loadStoreFeeds'
+import { getListingModelKey } from '../utils/listingModels'
+import { buildMouseSpecificationsByModel } from '../utils/mouseSpecs'
+import { translate } from '../utils/translations'
 import Header from './Header'
 import PageCurtain from './PageCurtain'
 import StoreTrustDirectory from './StoreTrustDirectory'
@@ -15,6 +18,12 @@ import { navItems } from './navigation'
 
 export default function AppShell() {
   const [query, setQuery] = useState('')
+  const [theme, setTheme] = useState(() => (
+    window.localStorage.getItem('dawwar-theme') === 'dark' ? 'dark' : 'light'
+  ))
+  const [language, setLanguage] = useState(() => (
+    window.localStorage.getItem('dawwar-language') === 'ar' ? 'ar' : 'en'
+  ))
   const [selectedProduct, setSelectedProduct] = useState(null)
   const [activeNav, setActiveNav] = useState(navItems[0])
   const [curtainStage, setCurtainStage] = useState('idle')
@@ -22,6 +31,16 @@ export default function AppShell() {
   const [feedLoadError, setFeedLoadError] = useState(false)
   const pendingNavigation = useRef(null)
   const curtainPanels = useMemo(() => Array.from({ length: 8 }, (_, index) => index), [])
+
+  useEffect(() => {
+    window.localStorage.setItem('dawwar-theme', theme)
+  }, [theme])
+
+  useEffect(() => {
+    window.localStorage.setItem('dawwar-language', language)
+    document.documentElement.lang = language
+    document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr'
+  }, [language])
 
   useEffect(() => {
     let active = true
@@ -43,11 +62,18 @@ export default function AppShell() {
     () => mergeStoreFeeds([...legacyProducts, ...legacyKeyboards], shopFeeds),
     [shopFeeds],
   )
+  const mouseSpecsByModel = useMemo(
+    () => buildMouseSpecificationsByModel(legacyProducts, mouseSpecifications),
+    [],
+  )
 
   const mice = useMemo(() => listings
     .filter((product) => product.category === 'Mice')
-    .map((product) => ({ ...product, mouseSpecs: mouseSpecifications[product.id] ?? {} }))
-    .sort((first, second) => first.price - second.price), [listings])
+    .map((product) => ({
+      ...product,
+      mouseSpecs: mouseSpecsByModel.get(getListingModelKey(product)) ?? {},
+    }))
+    .sort((first, second) => first.price - second.price), [listings, mouseSpecsByModel])
 
   const keyboards = useMemo(() => listings.filter((product) => product.category === 'Keyboards'), [listings])
   const allListings = listings
@@ -104,29 +130,38 @@ export default function AppShell() {
   }, [curtainStage])
 
   return (
-    <div className="app">
-      <Header navItems={navItems} activeNav={activeNav} onNavigate={navigateTo} />
+    <div className="app" data-theme={theme} lang={language} dir={language === 'ar' ? 'rtl' : 'ltr'}>
+      <Header
+        navItems={navItems}
+        activeNav={activeNav}
+        onNavigate={navigateTo}
+        theme={theme}
+        onThemeToggle={() => setTheme((current) => current === 'dark' ? 'light' : 'dark')}
+        language={language}
+        onLanguageToggle={() => setLanguage((current) => current === 'ar' ? 'en' : 'ar')}
+      />
       <main>
         {feedLoadError && (
           <p className="store-feed-warning" role="alert">
-            Live store feeds could not be loaded. Showing the saved listings instead.
+            {translate(language, 'Live store feeds could not be loaded. Showing the saved listings instead.')}
           </p>
         )}
         {activeNav === 'Store Trust Directory' ? (
-          <StoreTrustDirectory stores={stores} products={allListings} query={query} onQueryChange={setQuery} />
+          <StoreTrustDirectory stores={stores} products={allListings} query={query} onQueryChange={setQuery} language={language} />
         ) : activeNav === 'Mouse Prices' ? (
-          <MousePricesPage query={query} onQueryChange={setQuery} mice={mice} onProductSelect={setSelectedProduct} />
+          <MousePricesPage query={query} onQueryChange={setQuery} mice={mice} onProductSelect={setSelectedProduct} language={language} />
         ) : activeNav === 'Keyboard Prices' ? (
-          <KeyboardPricesPage query={query} onQueryChange={setQuery} keyboards={keyboards} onProductSelect={setSelectedProduct} />
+          <KeyboardPricesPage query={query} onQueryChange={setQuery} keyboards={keyboards} onProductSelect={setSelectedProduct} language={language} />
         ) : (
           <Marketplace
             liveListingCount={allListings.length}
             stores={stores}
             onNavigate={navigateTo}
+            language={language}
           />
         )}
       </main>
-      <ProductDetailsDialog product={selectedProduct} mice={mice} keyboards={keyboards} onClose={() => setSelectedProduct(null)} />
+      <ProductDetailsDialog product={selectedProduct} mice={mice} keyboards={keyboards} onClose={() => setSelectedProduct(null)} language={language} />
       <PageCurtain stage={curtainStage} panels={curtainPanels} />
     </div>
   )

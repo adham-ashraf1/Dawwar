@@ -624,38 +624,6 @@
     "productUrl": "https://hardwaremarket.net/product/ajazz-aj159-apex-wireless-gaming-mouse-white/"
   },
   {
-    "id": 44,
-    "name": "AJAZZ I300 Vertical Wireless Mouse",
-    "brand": "AJAZZ",
-    "category": "Mice",
-    "color": "White",
-    "price": 549,
-    "oldPrice": 699,
-    "rating": 0,
-    "reviews": 0,
-    "shop": "HardwareMarket",
-    "badge": "New",
-    "currency": "EGP",
-    "image": "https://hardwaremarket.net/wp-content/uploads/2025/10/AJAZZ-I300-Wireless-Bluetooth-Rechargeable-Vertical-Mouse-Optical-Sensor-80012001600-DPIQuiet-Clicks84G-Lightweight-for-Laptop-Desktop-PC-MacBook-White-1.webp",
-    "productUrl": "https://hardwaremarket.net/product/ajazz-i300-wireless-bluetooth-rechargeable-vertical-mouse-optical-sensor-800-1200-1600-dpiquiet-clicks84g-lightweight-for-laptop-desktop-pc-macbook-white/"
-  },
-  {
-    "id": 45,
-    "name": "AJAZZ I300 Vertical Wireless Mouse",
-    "brand": "AJAZZ",
-    "category": "Mice",
-    "color": "Black",
-    "price": 549,
-    "oldPrice": 699,
-    "rating": 0,
-    "reviews": 0,
-    "shop": "HardwareMarket",
-    "badge": "New",
-    "currency": "EGP",
-    "image": "https://hardwaremarket.net/wp-content/uploads/2025/10/61SHBNFciTL._AC_SL1500_.webp",
-    "productUrl": "https://hardwaremarket.net/product/ajazz-i300-wireless-bluetooth-rechargeable-vertical-mouse-optical-sensor-800-1200-1600-dpiquiet-clicks84g-lightweight-for-laptop-desktop-pc-macbook-black/"
-  },
-  {
     "id": 46,
     "name": "AJAZZ AJ139 V2 MC Tri-Mode Wireless Gaming Mouse",
     "brand": "AJAZZ",
@@ -794,21 +762,6 @@
     "productUrl": "https://www.compumarts.com/collections/accessory/products/attack-shark-x3pro"
   },
   {
-    "id": 55,
-    "name": "ATTACK SHARK X8 PRO Ultra-Light Wireless Gaming Mouse & C06 ULTRA Cable",
-    "brand": "Attack Shark",
-    "category": "Mice",
-    "color": "Black",
-    "price": 2499,
-    "rating": 0,
-    "reviews": 0,
-    "shop": "Compumarts",
-    "badge": "New",
-    "currency": "EGP",
-    "image": "https://www.compumarts.com/cdn/shop/files/attack-shark-x8pro-47433978970261-transparent.png?v=1795836260&width=460",
-    "productUrl": "https://www.compumarts.com/collections/accessory/products/products-attack-shark-x8pro-wireless-gaming-mouse-paw3395pro-8000hz-40000dpi?variant=47433979003029"
-  },
-  {
     "id": 56,
     "name": "ATTACK SHARK X1 Tri-mode Gaming Mouse With Touchpad RGB Charging Dock PAW3395PRO Sensor",
     "brand": "Attack Shark",
@@ -867,21 +820,6 @@
     "currency": "EGP",
     "image": "https://www.compumarts.com/cdn/shop/files/attack-shark-x6-47434226761877-transparent.png?v=1795836523&width=460",
     "productUrl": "https://www.compumarts.com/collections/accessory/products/attack-shark-x6-26000dpi-paw3395-tri-mode-gaming-mouse?variant=47434226794645"
-  },
-  {
-    "id": 60,
-    "name": "ATTACK SHARK X8PLUS Tri-mode Wireless Gaming Mouse with C06 ULTRA Cable Wired 2.4G Bluetooth PAW3395PRO Sensor 40000 DPI 55g Type-C",
-    "brand": "Attack Shark",
-    "category": "Mice",
-    "color": "Black",
-    "price": 1982,
-    "rating": 0,
-    "reviews": 0,
-    "shop": "Compumarts",
-    "badge": "New",
-    "currency": "EGP",
-    "image": "https://www.compumarts.com/cdn/shop/files/attack-shark-x8plus-47434036150421-transparent.png?v=1795836901&width=460",
-    "productUrl": "https://www.compumarts.com/collections/accessory/products/x11-three-mode-wireless-gaming-mouse-paw3311-sensor-up-to-22000-dpi-bluetooth-5-2-2-4g-wired-black-white"
   },
   {
     "id": 61,
