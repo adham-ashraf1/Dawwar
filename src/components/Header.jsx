@@ -52,10 +52,12 @@ export default function Header({ navItems, activeNav, onNavigate, theme, onTheme
         id="primary-navigation"
         aria-label={translate(language, 'Primary navigation')}
       >
-        {navItems.map((item) => (
+        {navItems.map((item, index) => (
           <button
             key={item}
             className={activeNav === item ? 'active' : ''}
+            aria-current={activeNav === item ? 'page' : undefined}
+            style={{ '--nav-index': index }}
             onClick={() => {
               setMenuOpen(false)
               onNavigate(item)

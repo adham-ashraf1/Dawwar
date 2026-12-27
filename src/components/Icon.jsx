@@ -8,6 +8,7 @@ export default function Icon({ name, size = 20 }) {
     close: <path d="m18 6-12 12M6 6l12 12"/>,
     menu: <><path d="M4 7h16M4 12h16M4 17h16"/></>,
     chevron: <path d="m8 10 4 4 4-4"/>,
+    compare: <><rect x="3" y="4" width="7" height="16" rx="2"/><rect x="14" y="4" width="7" height="16" rx="2"/><path d="M10 12h4"/></>,
   }
 
   return (

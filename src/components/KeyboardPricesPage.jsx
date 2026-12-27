@@ -1,9 +1,18 @@
 import { useMemo, useState } from 'react'
 import Icon from './Icon'
+import ProductImage from './ProductImage'
 import { groupListingsByModel } from '../utils/listingModels'
 import { translate } from '../utils/translations'
 
-export default function KeyboardPricesPage({ query, onQueryChange, keyboards, onProductSelect, language }) {
+export default function KeyboardPricesPage({
+  query,
+  onQueryChange,
+  keyboards,
+  onProductSelect,
+  language,
+  comparisonSelection,
+  onToggleComparison,
+}) {
   const t = (text) => translate(language, text)
   const [brand, setBrand] = useState('All')
   const [magneticOnly, setMagneticOnly] = useState(false)
@@ -69,8 +78,8 @@ export default function KeyboardPricesPage({ query, onQueryChange, keyboards, on
         <div className="catalog-search-prompt">
           <span className="catalog-search-prompt-icon"><Icon name="search" size={22} /></span>
           <div>
-            <strong>{t('Search to compare keyboard prices')}</strong>
-            <p>{t('Type a model, brand, switch type, or store name to find matching keyboards.')}</p>
+            <strong>{t('Compare different keyboards')}</strong>
+            <p>{t('Search for keyboards, add two different models to comparison, then compare their specs and prices.')}</p>
           </div>
         </div>
       ) : (
@@ -111,26 +120,45 @@ export default function KeyboardPricesPage({ query, onQueryChange, keyboards, on
                 const offerSummary = group.colors.length > 1
                   ? `${group.storeCount} ${t(group.storeCount === 1 ? 'store' : 'stores')} · ${t('Colors')}: ${group.colors.map(t).join(', ')}`
                   : `${group.storeCount} ${t(group.storeCount === 1 ? 'store' : 'stores')} · ${group.offers.length} ${t(group.offers.length === 1 ? 'offer' : 'offers')}`
+                const image = group.offers.find((offer) => offer.image)?.image
+                const isSelected = comparisonSelection.some((product) => product.compareKey === group.key)
 
                 return (
-                  <button
-                    type="button"
-                    className="catalog-search-result"
+                  <article
+                    className={`catalog-search-result${isSelected ? ' is-comparison-selected' : ''}`}
                     key={group.key}
-                    aria-label={`${t('Compare store prices for')} ${group.title}`}
-                    onClick={() => onProductSelect(group.offers[0])}
                   >
-                    <span className="catalog-search-result-info">
-                      <small>{group.brand}{group.offers.some((offer) => offer.isMagnetic) ? ` · ${t('Magnetic switches')}` : ''}</small>
-                      <strong>{group.title}</strong>
-                      <span>{offerSummary}</span>
-                    </span>
-                    <span className="catalog-search-result-price">
-                      <small>{t('From')}</small>
-                      <strong>{group.offers[0].currency ?? 'EGP'} {group.offers[0].price.toLocaleString('en-US')}</strong>
-                      <span>{t('View prices')} <Icon name="arrow" size={15} /></span>
-                    </span>
-                  </button>
+                    <button
+                      type="button"
+                      className="catalog-search-result-main"
+                      aria-label={`${t('Compare store prices for')} ${group.title}`}
+                      onClick={() => onProductSelect(group.offers[0])}
+                    >
+                      <span className="catalog-search-result-image">
+                        <ProductImage src={image} alt="" fallbackSrc="/keyboard-placeholder.svg" />
+                      </span>
+                      <span className="catalog-search-result-info">
+                        <small>{group.brand}{group.offers.some((offer) => offer.isMagnetic) ? ` · ${t('Magnetic switches')}` : ''}</small>
+                        <strong>{group.title}</strong>
+                        <span>{offerSummary}</span>
+                      </span>
+                      <span className="catalog-search-result-price">
+                        <small>{t('From')}</small>
+                        <strong>{group.offers[0].currency ?? 'EGP'} {group.offers[0].price.toLocaleString('en-US')}</strong>
+                        <span>{t('View prices')} <Icon name="arrow" size={15} /></span>
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      className={`catalog-compare-select${isSelected ? ' selected' : ''}`}
+                      aria-pressed={isSelected}
+                      disabled={comparisonSelection.length === 2 && !isSelected}
+                      onClick={() => onToggleComparison(group.offers[0])}
+                    >
+                      <Icon name="compare" size={16} />
+                      <span>{t(isSelected ? 'Selected for comparison' : 'Add to comparison')}</span>
+                    </button>
+                  </article>
                 )
               })}
             </div>

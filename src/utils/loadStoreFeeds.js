@@ -1,6 +1,7 @@
 const FEEDS = [
   { file: 'hardwareMarket.json', shop: 'HardwareMarket' },
   { file: 'compumarts.json', shop: 'Compumarts' },
+  { file: 'gamesWorld.json', shop: 'Games World Egypt' },
 ]
 
 export async function loadStoreFeeds(fetchImpl = fetch, baseUrl = import.meta.env.BASE_URL) {

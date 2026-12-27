@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import legacyProducts from '../data/products.json'
 import legacyKeyboards from '../data/keyboards.json'
 import mouseSpecifications from '../data/mouseSpecifications.json'
 import { mergeStoreFeeds } from '../utils/storeFeeds'
 import { loadStoreFeeds } from '../utils/loadStoreFeeds'
-import { getListingModelKey } from '../utils/listingModels'
+import { getListingModelKey, groupListingsByModel } from '../utils/listingModels'
 import { buildMouseSpecificationsByModel } from '../utils/mouseSpecs'
 import { translate } from '../utils/translations'
 import Header from './Header'
@@ -14,6 +15,8 @@ import MousePricesPage from './MousePricesPage'
 import KeyboardPricesPage from './KeyboardPricesPage'
 import Marketplace from './Marketplace'
 import ProductDetailsDialog from './ProductDetailsDialog'
+import ProductCompareDialog from './ProductCompareDialog'
+import ProductCompareTray from './ProductCompareTray'
 import { navItems } from './navigation'
 
 export default function AppShell() {
@@ -25,6 +28,9 @@ export default function AppShell() {
     window.localStorage.getItem('dawwar-language') === 'ar' ? 'ar' : 'en'
   ))
   const [selectedProduct, setSelectedProduct] = useState(null)
+  const [comparisonSelections, setComparisonSelections] = useState({ Mice: [], Keyboards: [] })
+  const [comparisonCategory, setComparisonCategory] = useState('Mice')
+  const [comparisonOpen, setComparisonOpen] = useState(false)
   const [activeNav, setActiveNav] = useState(navItems[0])
   const [curtainStage, setCurtainStage] = useState('idle')
   const [shopFeeds, setShopFeeds] = useState([])
@@ -34,6 +40,10 @@ export default function AppShell() {
 
   useEffect(() => {
     window.localStorage.setItem('dawwar-theme', theme)
+  }, [theme])
+
+  useLayoutEffect(() => {
+    document.body.dataset.theme = theme
   }, [theme])
 
   useEffect(() => {
@@ -76,7 +86,61 @@ export default function AppShell() {
     .sort((first, second) => first.price - second.price), [listings, mouseSpecsByModel])
 
   const keyboards = useMemo(() => listings.filter((product) => product.category === 'Keyboards'), [listings])
+  const mouseGroups = useMemo(() => groupListingsByModel(mice), [mice])
+  const keyboardGroups = useMemo(() => groupListingsByModel(keyboards), [keyboards])
   const allListings = listings
+
+  const toggleProductComparison = (product) => {
+    if (!['Mice', 'Keyboards'].includes(product.category)) return
+
+    setComparisonCategory(product.category)
+    const compareKey = getListingModelKey(product)
+    const categoryGroups = product.category === 'Mice' ? mouseGroups : keyboardGroups
+    setComparisonSelections((current) => {
+      const selected = current[product.category]
+      if (selected.some((item) => item.compareKey === compareKey)) {
+        return {
+          ...current,
+          [product.category]: selected.filter((item) => item.compareKey !== compareKey),
+        }
+      }
+      if (selected.length >= 2) return current
+
+      const group = categoryGroups.find((item) => item.key === compareKey)
+      const offer = group?.offers[0] ?? product
+      const comparedProduct = {
+        ...offer,
+        ...(product.category === 'Mice' && { mouseSpecs: offer.mouseSpecs ?? product.mouseSpecs ?? {} }),
+        compareKey,
+      }
+      return { ...current, [product.category]: [...selected, comparedProduct] }
+    })
+  }
+
+  const openComparison = (category) => {
+    setComparisonCategory(category)
+    setComparisonOpen(true)
+  }
+  const toggleTheme = (event) => {
+    const nextTheme = theme === 'dark' ? 'light' : 'dark'
+    const root = document.documentElement
+    const motionIsReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    if (!document.startViewTransition || motionIsReduced) {
+      setTheme(nextTheme)
+      return
+    }
+
+    const toggleBounds = event.currentTarget.getBoundingClientRect()
+    root.style.setProperty('--theme-transition-x', `${toggleBounds.left + toggleBounds.width / 2}px`)
+    root.style.setProperty('--theme-transition-y', `${toggleBounds.top + toggleBounds.height / 2}px`)
+    root.classList.add('theme-transitioning')
+
+    const transition = document.startViewTransition(() => flushSync(() => setTheme(nextTheme)))
+    const clearTransitionClass = () => root.classList.remove('theme-transitioning')
+    transition.finished.then(clearTransitionClass, clearTransitionClass)
+  }
+  const comparisonSelection = comparisonSelections[comparisonCategory]
 
   const stores = useMemo(() => Object.values(allListings.reduce((directory, product) => {
     const store = directory[product.shop] ?? {
@@ -136,7 +200,7 @@ export default function AppShell() {
         activeNav={activeNav}
         onNavigate={navigateTo}
         theme={theme}
-        onThemeToggle={() => setTheme((current) => current === 'dark' ? 'light' : 'dark')}
+        onThemeToggle={toggleTheme}
         language={language}
         onLanguageToggle={() => setLanguage((current) => current === 'ar' ? 'en' : 'ar')}
       />
@@ -149,9 +213,25 @@ export default function AppShell() {
         {activeNav === 'Store Trust Directory' ? (
           <StoreTrustDirectory stores={stores} products={allListings} query={query} onQueryChange={setQuery} language={language} />
         ) : activeNav === 'Mouse Prices' ? (
-          <MousePricesPage query={query} onQueryChange={setQuery} mice={mice} onProductSelect={setSelectedProduct} language={language} />
+          <MousePricesPage
+            query={query}
+            onQueryChange={setQuery}
+            mice={mice}
+            onProductSelect={setSelectedProduct}
+            language={language}
+            comparisonSelection={comparisonSelections.Mice}
+            onToggleComparison={toggleProductComparison}
+          />
         ) : activeNav === 'Keyboard Prices' ? (
-          <KeyboardPricesPage query={query} onQueryChange={setQuery} keyboards={keyboards} onProductSelect={setSelectedProduct} language={language} />
+          <KeyboardPricesPage
+            query={query}
+            onQueryChange={setQuery}
+            keyboards={keyboards}
+            onProductSelect={setSelectedProduct}
+            language={language}
+            comparisonSelection={comparisonSelections.Keyboards}
+            onToggleComparison={toggleProductComparison}
+          />
         ) : (
           <Marketplace
             liveListingCount={allListings.length}
@@ -161,7 +241,29 @@ export default function AppShell() {
           />
         )}
       </main>
-      <ProductDetailsDialog product={selectedProduct} mice={mice} keyboards={keyboards} onClose={() => setSelectedProduct(null)} language={language} />
+      <ProductDetailsDialog
+        product={selectedProduct}
+        mice={mice}
+        keyboards={keyboards}
+        onClose={() => setSelectedProduct(null)}
+        language={language}
+        comparisonSelections={comparisonSelections}
+        onToggleComparison={toggleProductComparison}
+      />
+      <ProductCompareDialog
+        products={comparisonSelection}
+        open={comparisonOpen}
+        onClose={() => setComparisonOpen(false)}
+        language={language}
+      />
+      <ProductCompareTray
+        products={comparisonSelection}
+        category={comparisonCategory}
+        language={language}
+        onRemove={toggleProductComparison}
+        onClear={() => setComparisonSelections((current) => ({ ...current, [comparisonCategory]: [] }))}
+        onCompare={() => openComparison(comparisonCategory)}
+      />
       <PageCurtain stage={curtainStage} panels={curtainPanels} />
     </div>
   )

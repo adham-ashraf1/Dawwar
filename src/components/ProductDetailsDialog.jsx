@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Icon from './Icon'
 import ProductImage from './ProductImage'
 import { getListingModelKey, groupListingsByModel } from '../utils/listingModels'
@@ -20,9 +20,19 @@ const mouseSpecificationFields = [
   ['features', 'Other features'],
 ]
 
-export default function ProductDetailsDialog({ product, mice, keyboards, onClose, language }) {
+export default function ProductDetailsDialog({
+  product,
+  mice,
+  keyboards,
+  onClose,
+  language,
+  comparisonSelections,
+  onToggleComparison,
+}) {
   const t = (text) => translate(language, text)
   const dialogRef = useRef(null)
+  const imagePreviewRef = useRef(null)
+  const [imagePreviewOpen, setImagePreviewOpen] = useState(false)
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -31,6 +41,14 @@ export default function ProductDetailsDialog({ product, mice, keyboards, onClose
     if (product && !dialog.open) dialog.showModal()
     else if (!product && dialog.open) dialog.close()
   }, [product])
+
+  useEffect(() => {
+    const dialog = imagePreviewRef.current
+    if (!dialog) return
+
+    if (product && imagePreviewOpen && !dialog.open) dialog.showModal()
+    else if ((!product || !imagePreviewOpen) && dialog.open) dialog.close()
+  }, [imagePreviewOpen, product])
 
   if (!product) {
     return <dialog ref={dialogRef} className="product-details-dialog" onClose={onClose} />
@@ -44,22 +62,36 @@ export default function ProductDetailsDialog({ product, mice, keyboards, onClose
   const storeOffers = comparableListings.length > 0
     ? groupListingsByModel(comparableListings).find((group) => group.key === getListingModelKey(product))?.offers ?? []
     : []
+  const canCompare = product.category === 'Mice' || product.category === 'Keyboards'
+  const productComparisonSelection = canCompare ? comparisonSelections[product.category] : []
+  const productCompareKey = canCompare ? getListingModelKey(product) : null
+  const isSelectedForComparison = productComparisonSelection.some((item) => item.compareKey === productCompareKey)
+  const comparisonIsFull = productComparisonSelection.length === 2 && !isSelectedForComparison
 
   return (
-    <dialog
-      ref={dialogRef}
-      className="product-details-dialog"
-      aria-labelledby="product-details-title"
-      onClose={onClose}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) event.currentTarget.close()
-      }}
-    >
-      <div className="product-details-content">
-        <div className="product-details-image">
-          <ProductImage src={product.image} alt={product.name} />
-        </div>
-        <div className="product-details-info">
+    <>
+      <dialog
+        ref={dialogRef}
+        className="product-details-dialog"
+        aria-labelledby="product-details-title"
+        onClose={() => {
+          setImagePreviewOpen(false)
+          onClose()
+        }}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) event.currentTarget.close()
+        }}
+      >
+        <div className="product-details-content">
+          <button
+            type="button"
+            className="product-details-image product-details-image-trigger"
+            aria-label={`${t('View full image')}: ${product.name}`}
+            onClick={() => setImagePreviewOpen(true)}
+          >
+            <ProductImage src={product.image} alt="" />
+          </button>
+          <div className="product-details-info">
           <div className="product-details-header">
             <p className="eyebrow">{t('PRODUCT DETAILS')}</p>
             <button type="button" className="product-details-close" aria-label={t('Close product details')} onClick={() => dialogRef.current?.close()}>
@@ -73,6 +105,18 @@ export default function ProductDetailsDialog({ product, mice, keyboards, onClose
             {saving > 0 && <del>{currency} {product.oldPrice.toLocaleString('en-US')}</del>}
             {saving > 0 && <span>{t('Save')} {currency} {saving.toLocaleString('en-US')}</span>}
           </div>
+          {canCompare && (
+            <button
+              type="button"
+              className={`product-compare-action${isSelectedForComparison ? ' selected' : ''}`}
+              aria-pressed={isSelectedForComparison}
+              disabled={comparisonIsFull}
+              onClick={() => onToggleComparison(product)}
+            >
+              <Icon name="compare" size={18} />
+              {t(isSelectedForComparison ? 'Remove from comparison' : 'Add to comparison')}
+            </button>
+          )}
           <dl className="product-details-specs">
             <div><dt>{t('Brand')}</dt><dd>{product.brand ?? t('Not specified')}</dd></div>
             <div><dt>{t('Category')}</dt><dd>{t(product.category ?? 'Not specified')}</dd></div>
@@ -116,8 +160,28 @@ export default function ProductDetailsDialog({ product, mice, keyboards, onClose
               <p className="product-specs-note">{t('Detailed specifications are not available for this model yet.')}</p>
             </>
           )}
+          </div>
         </div>
-      </div>
-    </dialog>
+      </dialog>
+      <dialog
+        ref={imagePreviewRef}
+        className="product-image-preview-dialog"
+        aria-label={`${t('Image preview')}: ${product.name}`}
+        onClose={() => setImagePreviewOpen(false)}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) event.currentTarget.close()
+        }}
+      >
+        <button
+          type="button"
+          className="product-image-preview-close"
+          aria-label={t('Close image preview')}
+          onClick={() => imagePreviewRef.current?.close()}
+        >
+          <Icon name="close" size={20} />
+        </button>
+        <ProductImage src={product.image} alt={product.name} />
+      </dialog>
+    </>
   )
 }
